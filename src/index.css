@@ -1,0 +1,421 @@
+@import "tailwindcss";
+
+:root {
+  /* Surfaces — Radix Sand warm neutrals (Light) */
+  --tone-bg: #fdfdfc;
+  --tone-bg-subtle: #f5f4f1;
+  --tone-bg-stage: #f1f0ec;
+  --tone-bg-surface: #fafaf8;
+  --tone-bg-card: #ffffff;
+  --tone-bg-input: #f2f1ed;
+  --tone-bg-hover: #ecebe6;
+  --tone-bg-selected: #e7e5df;
+
+  /* Ink — 4-tier Pure Ink monochrome hierarchy */
+  --tone-ink: #1b1b18;
+  --tone-ink-secondary: #4e4d47;
+  --tone-ink-muted: #6f6e67;
+  --tone-ink-faint: #8b8982;
+  --tone-ink-disabled: #aba9a2;
+
+  /* Primary & Accent — Pure Ink Monochrome (obsidian) */
+  --tone-primary: #1b1b18;
+  --tone-ink-on-primary: #fdfdfc;
+  --tone-accent-solid: #1b1b18;
+  --tone-ink-on-accent: #fdfdfc;
+  --tone-accent-ink: #1b1b18;
+
+  /* Semantic exception hues (quiet micro-icons & ink only) */
+  --tone-success-ink: #2a6a4b;
+  --tone-warning-ink: #8f5a12;
+  --tone-destructive-ink: #b0312d;
+  --tone-destructive-solid: #b0312d;
+  --tone-info-ink: #2c5b84;
+
+  /* Borders */
+  --tone-border: rgba(27, 27, 24, 0.08);
+  --tone-border-strong: rgba(27, 27, 24, 0.14);
+  --tone-border-control: rgba(27, 27, 24, 0.24);
+  --tone-border-control-soft: rgba(27, 27, 24, 0.16);
+
+  /* Geometry — concentric G2 radii */
+  --tone-radius-sm: 6px;
+  --tone-radius-md: 10px;
+  --tone-radius-lg: 16px;
+  --tone-radius-xl: 22px;
+  --tone-radius-pill: 9999px;
+
+  /* Elevation */
+  --tone-shadow-border: 0 0 0 1px rgba(27, 27, 24, 0.07);
+  --tone-shadow-xs: 0 1px 2px rgba(27, 27, 24, 0.05);
+  --tone-shadow-card: 0 1px 2px rgba(27, 27, 24, 0.04), 0 0 0 1px rgba(27, 27, 24, 0.06);
+  --tone-shadow-popover: 0 12px 32px rgba(27, 27, 24, 0.10), 0 2px 6px rgba(27, 27, 24, 0.05), 0 0 0 1px rgba(27, 27, 24, 0.08);
+  --tone-shadow-focus: 0 0 0 2px #fdfdfc, 0 0 0 4px rgba(27, 27, 24, 0.42);
+  --tone-specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+
+  /* Glass tokens — overlay primitives only */
+  --tone-glass-bar-bg: rgba(253, 253, 252, 0.78);
+  --tone-glass-floating-bg: rgba(255, 255, 255, 0.84);
+  --tone-glass-pill-bg: rgba(255, 255, 255, 0.94);
+
+  /* Typography */
+  --tone-font-display: "Inter", "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
+  --tone-font-sans: "Inter", "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
+  --tone-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --tone-text-xs: 12px;
+  --tone-text-sm: 13px;
+  --tone-text-caption: 13px;
+  --tone-text-base: 14px;
+
+  --tone-tracking-display: -0.025em;
+  --tone-tracking-heading: -0.015em;
+  --tone-tracking-body: 0em;
+
+  /* Layering */
+  --tone-z-base: 0;
+  --tone-z-sticky: 20;
+  --tone-z-header: 30;
+  --tone-z-dock: 40;
+  --tone-z-modal: 50;
+  --tone-z-popover: 60;
+  --tone-z-toast: 70;
+  --tone-z-tooltip: 80;
+}
+
+.dark {
+  --tone-bg: #111110;
+  --tone-bg-subtle: #191917;
+  --tone-bg-stage: #151513;
+  --tone-bg-surface: #171715;
+  --tone-bg-card: #1d1d1b;
+  --tone-bg-input: #141412;
+  --tone-bg-hover: #252522;
+  --tone-bg-selected: #2a2a26;
+
+  --tone-ink: #f1f0ec;
+  --tone-ink-secondary: #b9b7b0;
+  --tone-ink-muted: #93918a;
+  --tone-ink-faint: #716f68;
+  --tone-ink-disabled: #55544e;
+
+  --tone-primary: #f1f0ec;
+  --tone-ink-on-primary: #141412;
+  --tone-accent-solid: #f1f0ec;
+  --tone-ink-on-accent: #141412;
+  --tone-accent-ink: #f1f0ec;
+
+  --tone-success-ink: #64b88d;
+  --tone-warning-ink: #d9a050;
+  --tone-destructive-ink: #e06c66;
+  --tone-destructive-solid: #c2423d;
+  --tone-info-ink: #70a5d6;
+
+  --tone-border: rgba(241, 240, 236, 0.09);
+  --tone-border-strong: rgba(241, 240, 236, 0.16);
+  --tone-border-control: rgba(241, 240, 236, 0.24);
+  --tone-border-control-soft: rgba(241, 240, 236, 0.14);
+
+  --tone-shadow-border: 0 0 0 1px rgba(241, 240, 236, 0.08);
+  --tone-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --tone-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.30), 0 0 0 1px rgba(241, 240, 236, 0.07);
+  --tone-shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.50), 0 0 0 1px rgba(241, 240, 236, 0.10);
+  --tone-shadow-focus: 0 0 0 2px #111110, 0 0 0 4px rgba(241, 240, 236, 0.50);
+  --tone-specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+
+  --tone-glass-bar-bg: rgba(17, 17, 16, 0.78);
+  --tone-glass-floating-bg: rgba(29, 29, 27, 0.86);
+  --tone-glass-pill-bg: rgba(45, 45, 41, 0.92);
+}
+
+@layer base {
+  html {
+    background-color: var(--tone-bg);
+    color: var(--tone-ink);
+    font-family: var(--tone-font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--tone-bg);
+    color: var(--tone-ink);
+    min-height: 100vh;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-focus);
+  }
+}
+
+/* Tone UI layout & surface contracts */
+.tone-app {
+  background-color: var(--tone-bg);
+  color: var(--tone-ink);
+  min-height: 100vh;
+}
+
+.tone-page {
+  width: 100%;
+  max-width: 1080px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+@media (min-width: 640px) {
+  .tone-page {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+.tone-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.tone-card {
+  background-color: var(--tone-bg-card);
+  border-radius: var(--tone-radius-lg);
+  box-shadow: var(--tone-shadow-card);
+}
+
+.tone-card-subtle {
+  background-color: var(--tone-bg-subtle);
+  border-radius: var(--tone-radius-lg);
+}
+
+.tone-card-interactive {
+  background-color: var(--tone-bg-card);
+  border-radius: var(--tone-radius-lg);
+  box-shadow: var(--tone-shadow-card);
+  transition: background-color 140ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+}
+
+.tone-card-interactive:hover {
+  background-color: var(--tone-bg-surface);
+  box-shadow: 0 2px 8px rgba(27, 27, 24, 0.06), 0 0 0 1px var(--tone-border-strong);
+}
+
+.tone-card-interactive:active {
+  transform: scale(0.99);
+  transition-duration: 90ms;
+}
+
+/* Overlay-only glass primitives */
+.tone-glass-bar {
+  background-color: var(--tone-glass-bar-bg);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid var(--tone-border);
+}
+
+.tone-glass-floating {
+  background-color: var(--tone-glass-floating-bg);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: var(--tone-shadow-popover), var(--tone-specular-top);
+}
+
+.tone-glass-pill-active {
+  background-color: var(--tone-glass-pill-bg);
+  box-shadow: var(--tone-shadow-xs), 0 0 0 1px var(--tone-border), var(--tone-specular-top);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Recessed field surface */
+.tone-field-surface {
+  width: 100%;
+  background-color: var(--tone-bg-input);
+  color: var(--tone-ink);
+  border: 1px solid var(--tone-border-control-soft);
+  border-radius: var(--tone-radius-md);
+  font-size: 16px;
+  line-height: 1.4;
+  min-height: 44px;
+  padding: 10px 12px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+@media (min-width: 640px) {
+  .tone-field-surface {
+    font-size: 14px;
+    min-height: 38px;
+    padding: 8px 12px;
+  }
+}
+
+.tone-field-surface::placeholder {
+  color: var(--tone-ink-faint);
+}
+
+.tone-field-surface:hover {
+  border-color: var(--tone-border-control);
+}
+
+.tone-field-surface:focus-visible {
+  outline: none;
+  border-color: var(--tone-ink);
+  background-color: var(--tone-bg-card);
+  box-shadow: var(--tone-shadow-focus);
+}
+
+.tone-field-invalid {
+  border-color: var(--tone-destructive-ink);
+}
+
+/* Button contracts */
+.tone-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--tone-radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  min-height: 44px;
+  padding: 0 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 640px) {
+  .tone-btn {
+    min-height: 36px;
+    padding: 0 14px;
+  }
+}
+
+.tone-btn:active:not(:disabled) {
+  transform: scale(0.98);
+  transition-duration: 90ms;
+}
+
+.tone-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tone-btn-primary {
+  background-color: var(--tone-primary);
+  color: var(--tone-ink-on-primary);
+}
+
+.tone-btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.tone-btn-secondary {
+  background-color: var(--tone-bg-card);
+  color: var(--tone-ink);
+  border: 1px solid var(--tone-border-control-soft);
+  box-shadow: var(--tone-shadow-xs);
+}
+
+.tone-btn-secondary:hover:not(:disabled) {
+  background-color: var(--tone-bg-hover);
+  border-color: var(--tone-border-control);
+}
+
+.tone-btn-ghost {
+  background-color: transparent;
+  color: var(--tone-ink-secondary);
+}
+
+.tone-btn-ghost:hover:not(:disabled) {
+  background-color: var(--tone-bg-hover);
+  color: var(--tone-ink);
+}
+
+.tone-btn-destructive {
+  background-color: var(--tone-destructive-solid);
+  color: var(--tone-ink-on-accent);
+}
+
+.tone-btn-icon {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: var(--tone-radius-md);
+}
+
+@media (min-width: 640px) {
+  .tone-btn-icon {
+    min-width: 34px;
+    min-height: 34px;
+  }
+}
+
+.tone-btn-icon:active:not(:disabled) {
+  transform: scale(0.95);
+  transition-duration: 90ms;
+}
+
+/* Switcher container */
+.tone-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: var(--tone-radius-pill);
+  background-color: var(--tone-bg-subtle);
+  gap: 2px;
+}
+
+.tone-switcher-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--tone-radius-pill);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  min-height: 30px;
+  color: var(--tone-ink-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.tone-switcher-item:hover {
+  color: var(--tone-ink);
+}
+
+.tone-switcher-item[data-state="active"] {
+  color: var(--tone-ink);
+}
+
+.tone-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.tone-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
