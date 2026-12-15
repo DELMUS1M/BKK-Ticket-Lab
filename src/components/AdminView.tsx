@@ -81,6 +81,7 @@ export function AdminView({
   const [venueEn, setVenueEn] = useState('');
   const [venueTh, setVenueTh] = useState('');
   const [eventDate, setEventDate] = useState('2027-06-15');
+  const [basePriceThb, setBasePriceThb] = useState(5500);
   const [zonesInput, setZonesInput] = useState('VIP Standing, Seated A, Seated B');
   const [showStatus, setShowStatus] = useState<ConcertStatus>('open');
   const [isFeatured, setIsFeatured] = useState(true);
@@ -128,6 +129,7 @@ export function AdminView({
         venue_en: venueEn.trim(),
         venue_th: venueTh.trim() || venueEn.trim(),
         event_date: eventDate,
+        base_price_thb: basePriceThb,
         is_featured: isFeatured,
         zone_options,
         status: showStatus,
@@ -614,7 +616,21 @@ export function AdminView({
               </select>
             </label>
 
-            <label className="space-y-1.5 block sm:col-span-2">
+            <label className="space-y-1.5 block">
+              <span className="text-[13px] font-medium text-[var(--tone-ink-secondary)]">
+                {copy.adminShowBasePrice}
+              </span>
+              <input
+                type="number"
+                min={1000}
+                step={100}
+                className="tone-field-surface tone-tabular"
+                value={basePriceThb}
+                onChange={(e) => setBasePriceThb(Number(e.target.value))}
+              />
+            </label>
+
+            <label className="space-y-1.5 block">
               <span className="text-[13px] font-medium text-[var(--tone-ink-secondary)]">
                 {copy.adminShowZones}
               </span>

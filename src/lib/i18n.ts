@@ -162,6 +162,36 @@ export interface CopyDict {
   footerNote: string;
   close: string;
   cancel: string;
+
+  priceFromLabel: string;
+  pricePerTicket: string;
+  priceUnitLabel: string;
+  priceTotalLabel: string;
+  proceedToCheckout: string;
+  adminShowBasePrice: string;
+
+  checkoutHeading: string;
+  checkoutBack: string;
+  checkoutCardBrand: string;
+  checkoutCardNumber: string;
+  checkoutCardHolder: string;
+  checkoutCardExpiry: string;
+  checkoutCardCvv: string;
+  checkoutPayAction: (formattedTotal: string) => string;
+  checkoutProcessing: string;
+  checkoutSecurityNote: string;
+  checkoutDemoNote: string;
+  checkoutSummaryTitle: string;
+  checkoutCardBackLabel: string;
+  checkoutCardValidThru: string;
+  checkoutErrNumber: string;
+  checkoutErrHolder: string;
+  checkoutErrExpiry: string;
+  checkoutErrCvv: string;
+  checkoutReceiptHeading: string;
+  checkoutPaidLabel: string;
+  checkoutMethodLabel: string;
+  checkoutBackEvents: string;
 }
 
 const th: CopyDict = {
@@ -335,6 +365,36 @@ const th: CopyDict = {
   footerNote: 'บริการรับกดบัตรคอนเสิร์ตในกรุงเทพฯ · รองรับลูกค้าทั้งในไทยและต่างประเทศ',
   close: 'ปิด',
   cancel: 'ยกเลิก',
+
+  priceFromLabel: 'เริ่มต้น',
+  pricePerTicket: 'ต่อใบ',
+  priceUnitLabel: 'ราคาต่อใบ',
+  priceTotalLabel: 'ยอดชำระรวม',
+  proceedToCheckout: 'ไปหน้าชำระเงิน',
+  adminShowBasePrice: 'ราคาเริ่มต้น (บาท)',
+
+  checkoutHeading: 'ชำระเงินผ่านบัตรธนาคาร',
+  checkoutBack: 'กลับไปแก้ไขข้อมูล',
+  checkoutCardBrand: 'ประเภทบัตร',
+  checkoutCardNumber: 'หมายเลขบัตร',
+  checkoutCardHolder: 'ชื่อบนบัตร',
+  checkoutCardExpiry: 'วันหมดอายุ',
+  checkoutCardCvv: 'รหัส CVV',
+  checkoutPayAction: (total) => `ชำระเงิน ${total}`,
+  checkoutProcessing: 'กำลังดำเนินการชำระเงิน...',
+  checkoutSecurityNote: 'รองรับเฉพาะบัตร VISA และ Mastercard · ออกบัตรเป็นชื่อผู้ซื้อ',
+  checkoutDemoNote: 'โหมดสาธิต: ไม่มีการตัดเงินจริงจากบัตรของคุณ',
+  checkoutSummaryTitle: 'สรุปคำสั่งซื้อ',
+  checkoutCardBackLabel: 'รหัสความปลอดภัย',
+  checkoutCardValidThru: 'ใช้ได้ถึง',
+  checkoutErrNumber: 'กรุณากรอกหมายเลขบัตร 16 หลัก',
+  checkoutErrHolder: 'กรุณากรอกชื่อ-นามสกุลบนบัตร',
+  checkoutErrExpiry: 'กรุณากรอกวันหมดอายุแบบ MM/YY',
+  checkoutErrCvv: 'กรุณากรอกรหัส CVV 3–4 หลัก',
+  checkoutReceiptHeading: 'ชำระเงินเรียบร้อยแล้ว',
+  checkoutPaidLabel: 'ยอดที่ชำระ',
+  checkoutMethodLabel: 'วิธีชำระเงิน',
+  checkoutBackEvents: 'กลับหน้าคอนเสิร์ต',
 };
 
 const en: CopyDict = {
@@ -512,6 +572,36 @@ const en: CopyDict = {
   footerNote: 'Bangkok concert ticket-pressing concierge · Thailand and abroad',
   close: 'Close',
   cancel: 'Cancel',
+
+  priceFromLabel: 'From',
+  pricePerTicket: 'per ticket',
+  priceUnitLabel: 'Price per ticket',
+  priceTotalLabel: 'Total',
+  proceedToCheckout: 'Checkout',
+  adminShowBasePrice: 'Base price (THB)',
+
+  checkoutHeading: 'Bank card checkout',
+  checkoutBack: 'Edit booking details',
+  checkoutCardBrand: 'Card network',
+  checkoutCardNumber: 'Card number',
+  checkoutCardHolder: 'Cardholder name',
+  checkoutCardExpiry: 'Expiry date',
+  checkoutCardCvv: 'CVV',
+  checkoutPayAction: (total) => `Pay ${total}`,
+  checkoutProcessing: 'Processing payment...',
+  checkoutSecurityNote: 'VISA and Mastercard accepted · Ticket issued in buyer’s name',
+  checkoutDemoNote: 'Demo mode: no real charge is made to your card.',
+  checkoutSummaryTitle: 'Order summary',
+  checkoutCardBackLabel: 'Security code',
+  checkoutCardValidThru: 'Valid thru',
+  checkoutErrNumber: 'Enter a valid 16-digit card number.',
+  checkoutErrHolder: 'Enter the cardholder name.',
+  checkoutErrExpiry: 'Enter expiry date as MM/YY.',
+  checkoutErrCvv: 'Enter a 3 or 4 digit CVV.',
+  checkoutReceiptHeading: 'Payment confirmed',
+  checkoutPaidLabel: 'Amount paid',
+  checkoutMethodLabel: 'Card used',
+  checkoutBackEvents: 'Back to shows',
 };
 
 export const dictionaries: Record<Locale, CopyDict> = { th, en };

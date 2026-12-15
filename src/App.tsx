@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, MessageCircle, Moon, Search, Sun, Ticket } from 'lucide-react';
 import { AdminView } from './components/AdminView';
+import { CheckoutView } from './components/CheckoutView';
 import { EventsView } from './components/EventsView';
 import { StatusView } from './components/StatusView';
 import { dictionaries } from './lib/i18n';
@@ -50,6 +51,10 @@ export default function App() {
     window.location.hash === '#admin' ? 'admin' : 'events'
   );
   const [statusRef, setStatusRef] = useState<string | undefined>(undefined);
+  const [checkoutDraft, setCheckoutDraft] = useState<{
+    payload: NewBookingPayload;
+    unitPriceThb: number;
+  } | null>(null);
   const [adminUnlocked, setAdminUnlocked] = useState(false);
 
   const [concerts, setConcerts] = useState<Concert[]>([]);
@@ -200,6 +205,12 @@ export default function App() {
     setRounds(result.rounds);
   };
 
+  const handleProceedToCheckout = (payload: NewBookingPayload, unitPriceThb: number) => {
+    setCheckoutDraft({ payload, unitPriceThb });
+    setView('checkout');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const goToStatus = (refCode?: string) => {
     setStatusRef(refCode);
     setView('status');
@@ -338,7 +349,29 @@ export default function App() {
             copy={copy}
             concerts={concerts}
             rounds={rounds}
-            onSubmitBooking={handleSubmitBooking}
+            onProceedToCheckout={handleProceedToCheckout}
+            onGoToStatus={goToStatus}
+            onNotify={notify}
+          />
+        ) : view === 'checkout' && checkoutDraft ? (
+          <CheckoutView
+            locale={locale}
+            copy={copy}
+            draft={checkoutDraft.payload}
+            concert={
+              concerts.find((c) => c.id === checkoutDraft.payload.concert_id) ||
+              concerts[0]
+            }
+            round={
+              rounds.find((r) => r.id === checkoutDraft.payload.round_id) ||
+              rounds[0]
+            }
+            unitPriceThb={checkoutDraft.unitPriceThb}
+            onBack={() => {
+              setView('events');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onCompletePayment={handleSubmitBooking}
             onGoToStatus={goToStatus}
             onNotify={notify}
           />

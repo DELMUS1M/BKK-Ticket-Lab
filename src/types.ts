@@ -27,6 +27,7 @@ export interface Concert {
   venue_en: string;
   venue_th: string;
   event_date: string;
+  base_price_thb: number;
   is_featured: boolean;
   zone_options: string[];
   status: ConcertStatus;
@@ -45,6 +46,8 @@ export interface SaleRound {
   is_open: boolean;
 }
 
+export type CardBrand = 'visa' | 'mastercard';
+
 export interface BookingRequest {
   id: string;
   reference_code: string;
@@ -57,6 +60,9 @@ export interface BookingRequest {
   preferred_zone: string;
   ticket_qty: number;
   payment_method: PaymentMethod;
+  total_price_thb?: number;
+  card_brand?: CardBrand;
+  card_last4?: string;
   notes: string;
   status: BookingStatus;
   quote_note: string;
@@ -74,6 +80,9 @@ export interface NewBookingPayload {
   preferred_zone: string;
   ticket_qty: number;
   payment_method: PaymentMethod;
+  total_price_thb?: number;
+  card_brand?: CardBrand;
+  card_last4?: string;
   notes: string;
 }
 
@@ -85,6 +94,7 @@ export interface NewConcertPayload {
   venue_en: string;
   venue_th: string;
   event_date: string;
+  base_price_thb: number;
   is_featured: boolean;
   zone_options: string[];
   status: ConcertStatus;
@@ -96,4 +106,4 @@ export interface NewConcertPayload {
   general_limit: number;
 }
 
-export type AppView = 'events' | 'status' | 'admin';
+export type AppView = 'events' | 'status' | 'checkout' | 'admin';

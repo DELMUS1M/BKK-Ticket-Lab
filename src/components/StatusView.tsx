@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MessageCircle, Search } from 'lucide-react';
 import type { CopyDict } from '../lib/i18n';
-import { buildInquiryMessage, getWhatsAppUrl, getXProfileUrl } from '../lib/store';
+import { buildInquiryMessage, formatPrice, getWhatsAppUrl, getXProfileUrl } from '../lib/store';
 import type { BookingRequest, BookingStatus, Concert, Locale, SaleRound } from '../types';
 import { BookingStatusLabel } from './StatusIcon';
 
@@ -214,6 +214,26 @@ export function StatusView({
                 {copy.ticketsUnit(matched.ticket_qty)}
               </dd>
             </div>
+            {matched.total_price_thb && (
+              <div>
+                <dt className="text-[13px] text-[var(--tone-ink-muted)]">
+                  {copy.checkoutPaidLabel}
+                </dt>
+                <dd className="font-semibold text-[var(--tone-ink)] mt-0.5 tone-tabular">
+                  {formatPrice(matched.total_price_thb, locale)}
+                </dd>
+              </div>
+            )}
+            {matched.card_last4 && (
+              <div>
+                <dt className="text-[13px] text-[var(--tone-ink-muted)]">
+                  {copy.checkoutMethodLabel}
+                </dt>
+                <dd className="font-medium text-[var(--tone-ink)] mt-0.5 tone-tabular">
+                  {(matched.card_brand || 'visa').toUpperCase()} •••• {matched.card_last4}
+                </dd>
+              </div>
+            )}
             {matched.appointment_at && (
               <div className="sm:col-span-2">
                 <dt className="text-[13px] text-[var(--tone-ink-muted)]">

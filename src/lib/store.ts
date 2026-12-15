@@ -8,9 +8,27 @@ import type {
   SaleRound,
 } from '../types';
 
-const STORAGE_KEY_CONCERTS = 'bkk_tp_concerts_v2';
-const STORAGE_KEY_ROUNDS = 'bkk_tp_rounds_v2';
-const STORAGE_KEY_BOOKINGS = 'bkk_tp_bookings_v2';
+const STORAGE_KEY_CONCERTS = 'bkk_tp_concerts_v3';
+const STORAGE_KEY_ROUNDS = 'bkk_tp_rounds_v3';
+const STORAGE_KEY_BOOKINGS = 'bkk_tp_bookings_v3';
+
+export const THB_PER_USD = 34;
+
+export function getZonePriceThb(basePriceThb: number, zoneOptions: string[], selectedZone: string): number {
+  const idx = Math.max(0, zoneOptions.indexOf(selectedZone));
+  // Subtle tier offset around the base price (~5,500 THB range)
+  const offsets = [600, 0, -400, -700];
+  const offset = offsets[idx] ?? -700;
+  return Math.max(1500, Math.round((basePriceThb + offset) / 100) * 100);
+}
+
+export function formatPrice(amountThb: number, locale: Locale): string {
+  if (locale === 'th') {
+    return `${new Intl.NumberFormat('th-TH').format(Math.round(amountThb))}฿`;
+  }
+  const usd = Math.round(amountThb / THB_PER_USD);
+  return `$${new Intl.NumberFormat('en-US').format(usd)}`;
+}
 
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '';
 const SUPABASE_ANON_KEY =
@@ -39,6 +57,7 @@ const SEED_CONCERTS: Concert[] = [
     venue_en: 'IMPACT Arena, Muang Thong Thani',
     venue_th: 'อิมแพ็ค อารีน่า เมืองทองธานี',
     event_date: '2027-02-20',
+    base_price_thb: 5500,
     is_featured: true,
     zone_options: ['VIP Standing', 'Seated Tier A', 'Seated Tier B', 'Upper Deck'],
     status: 'open',
@@ -53,6 +72,7 @@ const SEED_CONCERTS: Concert[] = [
     venue_en: 'UOB LIVE, Emsphere',
     venue_th: 'ยูโอบี ไลฟ์ เอ็มสเฟียร์',
     event_date: '2027-03-14',
+    base_price_thb: 5200,
     is_featured: true,
     zone_options: ['VIP Soundcheck', 'Standing A', 'Seated Tier B', 'Seated Tier C'],
     status: 'open',
@@ -67,6 +87,7 @@ const SEED_CONCERTS: Concert[] = [
     venue_en: 'Rajamangala National Stadium',
     venue_th: 'สนามราชมังคลากีฬาสถาน',
     event_date: '2027-03-28',
+    base_price_thb: 5900,
     is_featured: true,
     zone_options: ['VIP Standing', 'Floor Seated', 'Lower Bowl A', 'Upper Bowl B'],
     status: 'open',
@@ -81,6 +102,7 @@ const SEED_CONCERTS: Concert[] = [
     venue_en: 'IMPACT Challenger Hall 1',
     venue_th: 'อิมแพ็ค ชาเลนเจอร์ ฮอลล์ 1',
     event_date: '2027-04-12',
+    base_price_thb: 5600,
     is_featured: false,
     zone_options: ['VIP Seated', 'Tier A', 'Tier B', 'Tier C'],
     status: 'open',
@@ -95,6 +117,7 @@ const SEED_CONCERTS: Concert[] = [
     venue_en: 'Queen Sirikit National Convention Center',
     venue_th: 'ศูนย์การประชุมแห่งชาติสิริกิติ์',
     event_date: '2027-04-26',
+    base_price_thb: 5100,
     is_featured: false,
     zone_options: ['VIP Package', 'Zone A', 'Zone B', 'Zone C'],
     status: 'open',
@@ -109,6 +132,7 @@ const SEED_CONCERTS: Concert[] = [
     venue_en: 'Thunder Dome Stadium',
     venue_th: 'ธันเดอร์โดม สเตเดียม',
     event_date: '2027-05-09',
+    base_price_thb: 5400,
     is_featured: false,
     zone_options: ['Floor VIP', 'Zone A Seated', 'Zone B Seated', 'Zone C Seated'],
     status: 'soon',
@@ -276,6 +300,9 @@ const SEED_BOOKINGS: BookingRequest[] = [
     ticket_qty: 2,
     payment_method: 'credit_card_press',
     notes: 'Backup zone: Seated Tier A',
+    total_price_thb: 12200,
+    card_brand: 'visa',
+    card_last4: '4242',
     status: 'confirmed',
     quote_note: 'Slot confirmed. Quote sent via X DM for Pre-sale round.',
     appointment_at: '20 Dec 2026 · 09:40 ICT',
@@ -293,6 +320,9 @@ const SEED_BOOKINGS: BookingRequest[] = [
     preferred_zone: 'Seated Tier A',
     ticket_qty: 1,
     payment_method: 'bank_transfer_after',
+    total_price_thb: 5500,
+    card_brand: 'mastercard',
+    card_last4: '5100',
     notes: 'Flying in from Osaka',
     status: 'quoted',
     quote_note: 'International credit card press fee shared on WhatsApp.',
@@ -383,8 +413,10 @@ export async function createBookingRequest(
     id: `bk-${Date.now()}`,
     reference_code,
     ...payload,
-    status: 'requested',
-    quote_note: '',
+    status: payload.card_last4 ? 'confirmed' : 'requested',
+    quote_note: payload.card_last4
+      ? `${(payload.card_brand || 'visa').toUpperCase()} •••• ${payload.card_last4}`
+      : '',
     appointment_at: '',
     created_at: new Date().toISOString(),
   };
@@ -453,6 +485,7 @@ export async function createConcertAndRounds(
     venue_en: payload.venue_en.trim(),
     venue_th: payload.venue_th.trim() || payload.venue_en.trim(),
     event_date: payload.event_date,
+    base_price_thb: Math.max(1000, Number(payload.base_price_thb) || 5500),
     is_featured: payload.is_featured,
     zone_options: payload.zone_options.length > 0 ? payload.zone_options : ['VIP', 'Standard'],
     status: payload.status,

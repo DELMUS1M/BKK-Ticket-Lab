@@ -2,15 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Calendar,
-  Check,
   ChevronLeft,
   ChevronRight,
   Clock,
-  Copy,
   Globe,
   MapPin,
   MessageCircle,
-  Send,
   ShieldCheck,
   Ticket,
 } from 'lucide-react';
@@ -18,12 +15,13 @@ import type { CopyDict } from '../lib/i18n';
 import { formatEventDate } from '../lib/i18n';
 import {
   buildInquiryMessage,
+  formatPrice,
   getCountdownParts,
   getWhatsAppUrl,
   getXProfileUrl,
+  getZonePriceThb,
 } from '../lib/store';
 import type {
-  BookingRequest,
   BuyerRegion,
   Concert,
   ContactChannel,
@@ -39,7 +37,7 @@ interface EventsViewProps {
   copy: CopyDict;
   concerts: Concert[];
   rounds: SaleRound[];
-  onSubmitBooking: (payload: NewBookingPayload) => Promise<BookingRequest>;
+  onProceedToCheckout: (payload: NewBookingPayload, unitPriceThb: number) => void;
   onGoToStatus: (refCode?: string) => void;
   onNotify: (msg: string) => void;
 }
@@ -53,7 +51,7 @@ export function EventsView({
   copy,
   concerts,
   rounds,
-  onSubmitBooking,
+  onProceedToCheckout,
   onGoToStatus,
   onNotify,
 }: EventsViewProps) {
@@ -128,15 +126,11 @@ export function EventsView({
 
   const [isComposing, setIsComposing] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; contact?: string; round?: string }>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [confirmed, setConfirmed] = useState<BookingRequest | null>(null);
-  const [copiedRef, setCopiedRef] = useState(false);
 
   const formSectionRef = useRef<HTMLElement>(null);
 
   const selectConcert = (concertId: string, scrollToForm = false) => {
     setSelectedConcertId(concertId);
-    setConfirmed(null);
     const nextRounds = rounds.filter((r) => r.concert_id === concertId);
     const firstOpen = nextRounds.find((r) => r.is_open && r.slots_taken < r.slot_limit);
     setSelectedRoundId(firstOpen?.id || nextRounds[0]?.id || '');
@@ -176,6 +170,15 @@ export function EventsView({
   const roundLabel = (r?: SaleRound) =>
     r ? (locale === 'th' ? r.label_th : r.label_en) : '';
 
+  const unitPriceThb = selectedConcert
+    ? getZonePriceThb(
+        selectedConcert.base_price_thb || 5500,
+        selectedConcert.zone_options,
+        activeZone
+      )
+    : 5500;
+  const totalPriceThb = unitPriceThb * qty;
+
   const slotsLeft = activeRound
     ? Math.max(0, activeRound.slot_limit - activeRound.slots_taken)
     : 0;
@@ -192,9 +195,8 @@ export function EventsView({
         zone: activeZone,
         qty,
         region,
-        refCode: confirmed?.reference_code,
       }),
-    [locale, selectedConcert, activeRound, activeZone, qty, region, confirmed]
+    [locale, selectedConcert, activeRound, activeZone, qty, region]
   );
 
   const handleOpenX = async () => {
@@ -219,14 +221,13 @@ export function EventsView({
     return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isComposing || submitting) return;
+    if (isComposing) return;
     if (!validate() || !selectedConcert || !activeRound) return;
 
-    setSubmitting(true);
-    try {
-      const booking = await onSubmitBooking({
+    onProceedToCheckout(
+      {
         concert_id: selectedConcert.id,
         round_id: activeRound.id,
         customer_name: customerName.trim(),
@@ -236,27 +237,11 @@ export function EventsView({
         preferred_zone: activeZone,
         ticket_qty: qty,
         payment_method: paymentMethod,
+        total_price_thb: totalPriceThb,
         notes: notes.trim(),
-      });
-      setConfirmed(booking);
-      setCustomerName('');
-      setContactHandle('');
-      setNotes('');
-      setErrors({});
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleCopyRef = async (code: string) => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopiedRef(true);
-      onNotify(copy.confirmCopied);
-      setTimeout(() => setCopiedRef(false), 2000);
-    } catch {
-      onNotify(code);
-    }
+      },
+      unitPriceThb
+    );
   };
 
   if (!heroConcert) return null;
@@ -327,6 +312,9 @@ export function EventsView({
                 }
               />
               <span className="text-[var(--tone-ink-muted)]">{heroConcert.promoter_tag}</span>
+              <span className="font-semibold tone-tabular text-[var(--tone-ink)]">
+                {copy.priceFromLabel} {formatPrice(heroConcert.base_price_thb || 5500, locale)}
+              </span>
             </div>
 
             <h1 className="text-[28px] sm:text-[40px] leading-[1.12] font-semibold tracking-[var(--tone-tracking-display)] text-[var(--tone-ink)]">
@@ -549,16 +537,21 @@ export function EventsView({
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-3 border-t border-[var(--tone-border)] text-[13px]">
-                  <span className="tone-tabular text-[var(--tone-ink-muted)]">
-                    {limitCount > 0
-                      ? copy.slotsLeftLabel(openCount, limitCount)
-                      : copy.roundClosed}
-                  </span>
-                  <span className="font-medium text-[var(--tone-ink)]">
-                    {isSelected ? copy.selectedShow : copy.selectShow}
-                  </span>
-                </div>
+                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-[var(--tone-border)] text-[13px]">
+                    <div className="flex flex-col">
+                      <span className="font-semibold tone-tabular text-[var(--tone-ink)] text-[15px]">
+                        {formatPrice(concert.base_price_thb || 5500, locale)}
+                      </span>
+                      <span className="tone-tabular text-[var(--tone-ink-muted)] text-[12px]">
+                        {limitCount > 0
+                          ? copy.slotsLeftLabel(openCount, limitCount)
+                          : copy.roundClosed}
+                      </span>
+                    </div>
+                    <span className="font-medium text-[var(--tone-ink)]">
+                      {isSelected ? copy.selectedShow : copy.selectShow}
+                    </span>
+                  </div>
               </button>
             );
           })}
@@ -597,75 +590,12 @@ export function EventsView({
           {copy.bookingHeading}
         </h2>
 
-        {confirmed ? (
-          <div className="tone-card p-6 sm:p-8 space-y-6 max-w-xl">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 text-[14px] font-medium text-[var(--tone-success-ink)]">
-                <Check size={16} strokeWidth={1.75} aria-hidden="true" />
-                {copy.confirmHeading}
-              </div>
-              <div className="text-[14px] text-[var(--tone-ink-secondary)]">
-                {copy.confirmNextStep}
-              </div>
-            </div>
-
-            <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="text-[12px] text-[var(--tone-ink-muted)]">
-                  {copy.confirmRefLabel}
-                </div>
-                <div className="text-[22px] font-semibold tone-tabular tracking-tight text-[var(--tone-ink)] font-[var(--tone-font-mono)]">
-                  {confirmed.reference_code}
-                </div>
-              </div>
-              <button
-                type="button"
-                className="tone-btn tone-btn-secondary"
-                onClick={() => handleCopyRef(confirmed.reference_code)}
-              >
-                {copiedRef ? (
-                  <Check size={14} strokeWidth={1.5} aria-hidden="true" />
-                ) : (
-                  <Copy size={14} strokeWidth={1.5} aria-hidden="true" />
-                )}
-                {copiedRef ? copy.confirmCopied : copy.confirmCopy}
-              </button>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                className="tone-btn tone-btn-primary"
-                onClick={() => onGoToStatus(confirmed.reference_code)}
-              >
-                {copy.confirmCheckStatus}
-              </button>
-              <a
-                href={getXProfileUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={handleOpenX}
-                className="tone-btn tone-btn-secondary"
-              >
-                <MessageCircle size={14} strokeWidth={1.5} aria-hidden="true" />
-                {copy.quoteAskX}
-              </a>
-              <button
-                type="button"
-                className="tone-btn tone-btn-ghost"
-                onClick={() => setConfirmed(null)}
-              >
-                {copy.confirmAnother}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <form
-              onSubmit={handleSubmit}
-              noValidate
-              className="lg:col-span-7 tone-card p-5 sm:p-6 space-y-5"
-            >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="lg:col-span-7 tone-card p-5 sm:p-6 space-y-5"
+          >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="space-y-1.5 block sm:col-span-2">
                   <span className="text-[13px] font-medium text-[var(--tone-ink-secondary)]">
@@ -727,11 +657,20 @@ export function EventsView({
                     value={activeZone}
                     onChange={(e) => setZone(e.target.value)}
                   >
-                    {(selectedConcert?.zone_options || []).map((z) => (
-                      <option key={z} value={z}>
-                        {z}
-                      </option>
-                    ))}
+                    {(selectedConcert?.zone_options || []).map((z) => {
+                      const zPrice = selectedConcert
+                        ? getZonePriceThb(
+                            selectedConcert.base_price_thb || 5500,
+                            selectedConcert.zone_options,
+                            z
+                          )
+                        : 5500;
+                      return (
+                        <option key={z} value={z}>
+                          {z} — {formatPrice(zPrice, locale)}
+                        </option>
+                      );
+                    })}
                   </select>
                 </label>
 
@@ -867,26 +806,33 @@ export function EventsView({
                 </label>
               </div>
 
-              <div className="pt-1">
+              <div className="pt-1 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div className="text-[12px] text-[var(--tone-ink-muted)]">
+                    {copy.priceTotalLabel}
+                  </div>
+                  <div className="text-[20px] font-semibold tone-tabular text-[var(--tone-ink)]">
+                    {formatPrice(totalPriceThb, locale)}
+                  </div>
+                </div>
                 <button
                   type="submit"
                   className="tone-btn tone-btn-primary w-full sm:w-auto min-w-[180px]"
-                  disabled={submitting}
                 >
-                  <Send size={14} strokeWidth={1.5} aria-hidden="true" />
-                  {submitting ? copy.submittingBooking : copy.submitBooking}
+                  {copy.proceedToCheckout}
+                  <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true" />
                 </button>
               </div>
             </form>
 
-            {/* Quote Estimator Summary */}
+            {/* Price & Order Summary */}
             <aside className="lg:col-span-5 tone-card-subtle p-5 sm:p-6 space-y-5">
               <div className="space-y-1">
                 <h3 className="text-[16px] font-semibold text-[var(--tone-ink)]">
-                  {copy.quoteSummaryTitle}
+                  {copy.estimatorTitle}
                 </h3>
-                <div className="text-[14px] text-[var(--tone-ink-secondary)] leading-relaxed">
-                  {copy.quotePricingPolicy}
+                <div className="text-[26px] font-semibold tone-tabular tracking-tight text-[var(--tone-ink)]">
+                  {formatPrice(totalPriceThb, locale)}
                 </div>
               </div>
 
@@ -907,6 +853,12 @@ export function EventsView({
                   <dt className="text-[var(--tone-ink-muted)]">{copy.fieldZone}</dt>
                   <dd className="text-right font-medium text-[var(--tone-ink)]">
                     {activeZone}
+                  </dd>
+                </div>
+                <div className="flex items-start justify-between gap-3">
+                  <dt className="text-[var(--tone-ink-muted)]">{copy.priceUnitLabel}</dt>
+                  <dd className="text-right tone-tabular text-[var(--tone-ink)]">
+                    {formatPrice(unitPriceThb, locale)} × {qty}
                   </dd>
                 </div>
                 <div className="flex items-start justify-between gap-3">
@@ -971,7 +923,6 @@ export function EventsView({
               </div>
             </aside>
           </div>
-        )}
       </section>
     </div>
   );
